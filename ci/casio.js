@@ -5,7 +5,7 @@ global.document = { createElement: () => createCanvas(1, 1) };
 global.JSZip = require("jszip");
 eval(fs.readFileSync(process.argv[2], "utf8"));
 const L = 466;
-const LCD = "#cfe3d4", FANT = "rgba(207,227,212,0.07)", OURO = "#d4af37", CINZA = "#7d8a80";
+const LCD = "#cfe3d4", FANT = "rgba(207,227,212,0.11)", OURO = "#d4af37", CINZA = "#7d8a80";
 
 // ---------- algarismos de 7 segmentos ----------
 const SEG = { 0: "abcdef", 1: "bc", 2: "abged", 3: "abgcd", 4: "fgbc", 5: "afgcd", 6: "afgedc", 7: "abc", 8: "abcdefg", 9: "abcfgd" };
@@ -56,24 +56,20 @@ g.fillStyle = CINZA; g.font = "bold 12px DejaVu Sans";
 g.fillText("BAT", 78, 330); g.fillText("PASSOS", 180, 330); g.fillText("BPM", 318, 330);
 g.strokeStyle = "#1d241f"; g.beginPath(); g.moveTo(60, 372); g.lineTo(406, 372); g.stroke();
 g.fillStyle = OURO; g.font = "bold 13px DejaVu Sans"; g.fillText("MT5 €", 118, 398);
-g.fillStyle = "#3a4a3e"; g.font = "9px DejaVu Sans";
-[[6,150],[10,200],[11,250],[16,300]].forEach(([n,x]) => g.fillText(String(n), x, 430));
-g.fillText("22", 200, 450);
+
 
 // ---------- valores vivos ----------
 const grandes = telasDigitos(BW, BH, BT), pequenos = telasDigitos(SW, SH, ST), data = telasDigitos(DW, DH, DT);
 const medios = telasDigitos(16, 26, 4);
 const minis = telasDigitos(8, 13, 2);
-const semana = telasTexto(["SEG", "TER", "QUA", "QUI", "SEX", "SAB", "DOM", "---", "---", "---"], 64, 32, 24, LCD);
+const semana = telasTexto(["DOM", "SEG", "TER", "QUA", "QUI", "SEX", "SAB", "DOM", "---", "---"], 64, 32, 24, LCD);
 const v = (fonte, telas, x, y) => ({ fonte, telas, x, y, aod: false });
 const valores = [
   v(59, grandes, bx[0] - 4, BY - 2), v(60, grandes, bx[1] - 4, BY - 2), v(61, grandes, bx[2] - 4, BY - 2), v(62, grandes, bx[3] - 4, BY - 2),
   v(63, pequenos, sx[0] - 4, SY - 2), v(64, pequenos, sx[1] - 4, SY - 2),
-  v(25, semana, 140, 119),
-  v(17, data, 258, 118), v(24, data, 320, 118),
+  v(52, semana, 140, 119),
+  v(70, data, 258, 118), v(71, data, 284, 118), v(51, data, 320, 118),
   v(9, medios, 74, 340), v(0, medios, 176, 340), v(2, medios, 314, 340),
-  v(26, medios, 180, 382),
-  v(6, minis, 162, 420), v(10, minis, 212, 420), v(11, minis, 262, 420), v(16, minis, 312, 420), v(22, minis, 214, 440),
 ];
 (async () => {
   const buf = fs.readFileSync(process.argv[3]);
@@ -93,7 +89,7 @@ const valores = [
   fs.writeFileSync(process.argv[4], Buffer.from(feito.bytes));
   // pré-visualização com valores de exemplo
   const pv = createCanvas(L, L), q = pv.getContext("2d"); q.drawImage(fundo, 0, 0);
-  const ex = { 26: 37, 6: 88, 10: 12, 11: 64, 16: 23, 22: 7, 59: 0, 60: 6, 61: 3, 62: 5, 63: 4, 64: 2, 25: 2, 17: 16, 24: 12, 9: 85, 0: 4210, 2: 72 };
+  const ex = { 52: 3, 70: 1, 71: 6, 51: 12, 26: 37, 6: 88, 10: 12, 11: 64, 16: 23, 22: 7, 59: 0, 60: 6, 61: 3, 62: 5, 63: 4, 64: 2, 25: 2, 17: 16, 24: 12, 9: 85, 0: 4210, 2: 72 };
   for (const val of valores) { const s = String(ex[val.fonte]); let x = val.x; for (const ch of s) { const t = val.telas[+ch]; q.drawImage(t, x, val.y); x += t.width; } }
   q.globalCompositeOperation = "destination-in"; q.beginPath(); q.arc(L / 2, L / 2, L / 2, 0, 7); q.fill();
   fs.writeFileSync(process.argv[4].replace(/\.hwt$/, ".png"), pv.toBuffer("image/png"));
