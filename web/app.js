@@ -171,6 +171,21 @@
     if (a === "hora") res(N.acertarHora(), "Hora acertada");
     if (a === "encontrar") { res(N.encontrar(true), "O relógio vai vibrar"); setTimeout(() => N.encontrar(false), 8000); }
   }));
+  // ---------- recuperar relógio (reposição de fábrica ao ligar) ----------
+  function resetMostrar() {
+    const r = N.resetEstado();
+    if (!r.ok) { $("#resetEstado").textContent = r.erro || "indisponível"; return; }
+    $("#resetEstado").textContent = r.pendente ? "À espera da ligação — tenta de minuto a minuto"
+      : (r.enviadoEm ? "Reposição enviada às " + new Date(r.enviadoEm).toLocaleTimeString("pt-PT") : "Desligado");
+    $("#btReset").textContent = r.pendente ? "Cancelar" : "Repor de fábrica ao ligar";
+  }
+  $("#btReset").onclick = () => {
+    const r = N.resetEstado();
+    res(N.resetAoLigar(!(r && r.pendente)), r && r.pendente ? "Cancelado" : "Fica à espera da ligação");
+    setTimeout(resetMostrar, 1500);
+  };
+  try { resetMostrar(); setInterval(resetMostrar, 10000); } catch (e) {}
+
   // ---------- bolsa no pulso (MT5 no mostrador) ----------
   function bolsaMostrar() {
     const b = N.bolsa();

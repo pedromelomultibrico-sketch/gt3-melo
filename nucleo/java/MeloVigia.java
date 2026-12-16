@@ -48,6 +48,49 @@ public class MeloVigia extends BroadcastReceiver {
     public static final String PREF_VIGIA = "vigia_ligado";
 
     private static final long INTERVALO = 5 * 60 * 1000L;
+    /** Com a reposição de fábrica à espera, tenta de minuto a minuto. */
+    private static final long INTERVALO_RESET = 60 * 1000L;
+    public static final String PREF_RESET = "reset_ao_ligar";
+
+    public static boolean resetPendente(Context ctx) {
+        return ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(PREF_RESET, false);
+    }
+
+    public static void definirReset(Context ctx, boolean v) {
+        ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(PREF_RESET, v).apply();
+        if (v) { agendar(ctx); tentarLigar(ctx); }
+    }
+
+    /**
+     * Recuperação (16/12): o relógio ficou com o ecrã preso depois de uma
+     * máscara pesada e só chega a "a autenticar". Assim que a ligação ficar
+     * completa, mesmo por segundos, envia-se a reposição de fábrica — uma só
+     * vez — e a marca apaga-se. Fica a vigiar até 55 segundos por ronda.
+     */
+    static void vigiarReset(final Context ctx, final PendingResult pr) {
+        new Thread(() -> {
+            try {
+                long fim = SystemClock.elapsedRealtime() + 55_000L;
+                while (SystemClock.elapsedRealtime() < fim && resetPendente(ctx)) {
+                    GBDevice d = relogio(ctx);
+                    if (d != null && d.isInitialized()) {
+                        definirResetSilencioso(ctx);
+                        GBApplication.deviceService(d).onFactoryReset();
+                        break;
+                    }
+                    Thread.sleep(1500);
+                }
+            } catch (Exception ignored) {
+            } finally {
+                try { if (pr != null) pr.finish(); } catch (Exception ignored) { }
+            }
+        }).start();
+    }
+
+    private static void definirResetSilencioso(Context ctx) {
+        ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(PREF_RESET, false)
+                .putLong("reset_enviado_em", System.currentTimeMillis()).apply();
+    }
     private static final int PEDIDO = 7312;
 
     @Override
@@ -62,6 +105,7 @@ public class MeloVigia extends BroadcastReceiver {
             BluetoothAdapter bt = BluetoothAdapter.getDefaultAdapter();
             if (bt == null || !bt.isEnabled()) return;
             tentarLigar(ctx);
+            if (resetPendente(ctx)) vigiarReset(ctx, goAsync());
         } catch (Exception ignored) {
         }
     }
@@ -85,7 +129,7 @@ public class MeloVigia extends BroadcastReceiver {
             int flags = PendingIntent.FLAG_UPDATE_CURRENT;
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) flags |= PendingIntent.FLAG_IMMUTABLE;
             PendingIntent pi = PendingIntent.getBroadcast(ctx, PEDIDO, i, flags);
-            long quando = SystemClock.elapsedRealtime() + INTERVALO;
+            long quando = SystemClock.elapsedRealtime() + (resetPendente(ctx) ? INTERVALO_RESET : INTERVALO);
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
                 am.setAndAllowWhileIdle(AlarmManager.ELAPSED_REALTIME_WAKEUP, quando, pi);
             } else {

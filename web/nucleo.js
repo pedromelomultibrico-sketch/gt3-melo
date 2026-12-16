@@ -65,6 +65,8 @@
     bolsaLigar: (v) => J(N.bolsaLigar ? N.bolsaLigar(v) : '{"ok":false,"erro":"núcleo antigo — atualize a app"}'),
     bolsaUrl: (v) => J(N.bolsaUrl ? N.bolsaUrl(v) : '{"ok":false,"erro":"núcleo antigo — atualize a app"}'),
     bolsaAgora: () => J(N.bolsaAgora ? N.bolsaAgora() : '{"ok":false,"erro":"núcleo antigo — atualize a app"}'),
+    resetAoLigar: (v) => J(N.resetAoLigar ? N.resetAoLigar(v) : '{"ok":false,"erro":"núcleo antigo — atualize a app"}'),
+    resetEstado: () => J(N.resetEstado ? N.resetEstado() : '{"ok":false,"erro":"núcleo antigo"}'),
     atualizar: (u) => J(N.atualizar(u)),
     recarregar: () => N.recarregar(),
   };

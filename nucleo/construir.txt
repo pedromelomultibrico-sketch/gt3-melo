@@ -6,3 +6,4 @@ Marca para arrancar a compilacao do APK.
 17/10/2026 - chamadas de apps: diagnostico enviado ao Worker (log:voip-*).
 17/10/2026 - chamadas de apps: diagnostico da resposta do relogio (log:voip-relogio, log:voip-evento).
 16/12/2026 - bolsa no pulso: resultado do MT5 no mostrador pela via do tempo.
+16/12/2026 - recuperar relogio: reposicao de fabrica ao ligar.

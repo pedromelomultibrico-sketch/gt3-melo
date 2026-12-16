@@ -363,6 +363,29 @@ public class PonteNucleo {
         }
     }
 
+    /** Reposição de fábrica do relógio, enviada sozinha assim que a ligação ficar completa. */
+    @JavascriptInterface
+    public String resetAoLigar(boolean ligar) {
+        try {
+            MeloVigia.definirReset(act, ligar);
+            if (ligar) MeloVigia.vigiarReset(act, null);
+            return new JSONObject().put("ok", true).put("pendente", ligar).toString();
+        } catch (Exception e) {
+            return erro(e);
+        }
+    }
+
+    @JavascriptInterface
+    public String resetEstado() {
+        try {
+            android.content.SharedPreferences p = act.getSharedPreferences("melo", android.content.Context.MODE_PRIVATE);
+            return new JSONObject().put("ok", true).put("pendente", MeloVigia.resetPendente(act))
+                    .put("enviadoEm", p.getLong("reset_enviado_em", 0)).toString();
+        } catch (Exception e) {
+            return erro(e);
+        }
+    }
+
     /** Bolsa no pulso: estado (ligada, endereço, último boletim enviado). */
     @JavascriptInterface
     public String bolsa() {
