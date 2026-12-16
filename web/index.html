@@ -57,6 +57,18 @@
     </div>
     <div class="cartao"><small class="suave">Passos por quarto de hora</small><canvas id="grafPassos" height="120"></canvas></div>
 
+    <div class="cartao" id="cartaoBolsa">
+      <b>Bolsa no pulso</b>
+      <p class="suave pequeno">Resultado da posição e capital do MT5 no mostrador, de minuto a minuto, pela via do tempo meteorológico. Não vibra.</p>
+      <div class="linha"><span id="bolsaEstado" class="suave">—</span></div>
+      <input id="bolsaUrl" placeholder="Chave de leitura do conector MT5">
+      <div class="linha">
+        <button class="bt ouro" id="btBolsaLigar">Ligar</button>
+        <button class="bt" id="btBolsaAgora">Enviar já</button>
+      </div>
+      <small id="bolsaUltimo" class="suave"></small>
+    </div>
+
     <div class="cartao">
       <b>Enviar mensagem para o relógio</b>
       <input id="notTitulo" placeholder="Título" value="GT3 Melo">

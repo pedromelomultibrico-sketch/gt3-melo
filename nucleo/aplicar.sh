@@ -139,6 +139,17 @@ vigia = '''
             </intent-filter>
         </receiver>
 '''
+# Bolsa no pulso (16/12): resultado do MT5 no mostrador, pela via do tempo.
+vigia += '''
+        <receiver
+            android:name=".melo.MeloBolsa"
+            android:enabled="true"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="ao.melo.gt3.BOLSA" />
+            </intent-filter>
+        </receiver>
+'''
 assert s.count('</application>') == 1, "nao sei onde por o vigia"
 s = s.replace('</application>', vigia + '    </application>', 1)
 assert s != antes and '.melo.MeloActivity' in s and '.melo.MeloVigia' in s, "manifesto não alterado"

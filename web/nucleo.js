@@ -61,6 +61,10 @@
     pedirAcessoFicheiros: () => J(N.pedirAcessoFicheiros ? N.pedirAcessoFicheiros() : '{"ok":false}'),
     transferencias: () => J(N.transferencias ? N.transferencias() : '{"ok":false,"erro":"núcleo antigo — atualize a app"}'),
     lerTransferencia: (c) => J(N.lerTransferencia ? N.lerTransferencia(c) : '{"ok":false}'),
+    bolsa: () => J(N.bolsa ? N.bolsa() : '{"ok":false,"erro":"núcleo antigo — atualize a app"}'),
+    bolsaLigar: (v) => J(N.bolsaLigar ? N.bolsaLigar(v) : '{"ok":false,"erro":"núcleo antigo — atualize a app"}'),
+    bolsaUrl: (v) => J(N.bolsaUrl ? N.bolsaUrl(v) : '{"ok":false,"erro":"núcleo antigo — atualize a app"}'),
+    bolsaAgora: () => J(N.bolsaAgora ? N.bolsaAgora() : '{"ok":false,"erro":"núcleo antigo — atualize a app"}'),
     atualizar: (u) => J(N.atualizar(u)),
     recarregar: () => N.recarregar(),
   };

@@ -57,6 +57,7 @@ public class MeloVigia extends BroadcastReceiver {
             // desta. Se falhasse uma, o vigia adormecia para sempre.
             agendar(ctx);
             MeloAvisos.iniciar(ctx);
+            if (MeloBolsa.ligada(ctx)) MeloBolsa.agendar(ctx);
               if (!ligado(ctx)) return;
             BluetoothAdapter bt = BluetoothAdapter.getDefaultAdapter();
             if (bt == null || !bt.isEnabled()) return;

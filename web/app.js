@@ -171,6 +171,32 @@
     if (a === "hora") res(N.acertarHora(), "Hora acertada");
     if (a === "encontrar") { res(N.encontrar(true), "O relógio vai vibrar"); setTimeout(() => N.encontrar(false), 8000); }
   }));
+  // ---------- bolsa no pulso (MT5 no mostrador) ----------
+  function bolsaMostrar() {
+    const b = N.bolsa();
+    if (!b.ok) { $("#bolsaEstado").textContent = b.erro || "indisponível"; return; }
+    $("#bolsaEstado").textContent = b.ligada ? "Ligada — envia de minuto a minuto" : "Desligada";
+    $("#btBolsaLigar").textContent = b.ligada ? "Desligar" : "Ligar";
+    if (b.url && !$("#bolsaUrl").value) $("#bolsaUrl").value = b.url;
+    if (b.ultimo) {
+      const i = b.ultimo.indexOf("|"), t = Number(b.ultimo.slice(0, i));
+      let txt = ""; try { txt = JSON.parse(b.ultimo.slice(i + 1)).location || ""; } catch (e) {}
+      $("#bolsaUltimo").textContent = "Último: " + txt + " · " + new Date(t).toLocaleTimeString("pt-PT");
+    }
+  }
+  $("#btBolsaLigar").onclick = () => {
+    const v = $("#bolsaUrl").value.trim(); if (v) N.bolsaUrl(v);
+    const b = N.bolsa(); res(N.bolsaLigar(!b.ligada), b.ligada ? "Bolsa desligada" : "Bolsa ligada");
+    setTimeout(bolsaMostrar, 2500);
+  };
+  $("#btBolsaAgora").onclick = () => {
+    const v = $("#bolsaUrl").value.trim(); if (v) N.bolsaUrl(v);
+    const r = N.bolsaAgora();
+    if (r.ok) { let t = r.enviado; try { t = JSON.parse(r.enviado).location; } catch (e) {} toast("Enviado: " + t); } else toast(r.erro || "Falhou");
+    bolsaMostrar();
+  };
+  try { bolsaMostrar(); } catch (e) {}
+
   $("#btNotificar").onclick = () => res(N.notificar($("#notTitulo").value, $("#notTexto").value), "Mensagem enviada");
   $$("[data-abrir]").forEach((b) => (b.onclick = () => N.abrir(b.dataset.abrir)));
   $("#ficheiroInstalar").onchange = async (e) => {

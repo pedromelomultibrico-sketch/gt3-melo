@@ -363,6 +363,51 @@ public class PonteNucleo {
         }
     }
 
+    /** Bolsa no pulso: estado (ligada, endereço, último boletim enviado). */
+    @JavascriptInterface
+    public String bolsa() {
+        try {
+            return new JSONObject().put("ok", true)
+                    .put("ligada", MeloBolsa.ligada(act))
+                    .put("url", MeloBolsa.url(act))
+                    .put("ultimo", MeloBolsa.ultimo(act)).toString();
+        } catch (Exception e) {
+            return erro(e);
+        }
+    }
+
+    /** Liga ou desliga o envio do resultado do MT5 para o mostrador (de minuto a minuto). */
+    @JavascriptInterface
+    public String bolsaLigar(boolean ligar) {
+        try {
+            MeloBolsa.definirLigada(act, ligar);
+            return new JSONObject().put("ok", true).put("ligada", ligar).toString();
+        } catch (Exception e) {
+            return erro(e);
+        }
+    }
+
+    /** Endereço completo ou só a chave de leitura do conector MT5. */
+    @JavascriptInterface
+    public String bolsaUrl(String v) {
+        try {
+            MeloBolsa.definirUrl(act, v);
+            return new JSONObject().put("ok", true).put("url", MeloBolsa.url(act)).toString();
+        } catch (Exception e) {
+            return erro(e);
+        }
+    }
+
+    /** Uma ronda já, para testar. Devolve o boletim enviado ao relógio. */
+    @JavascriptInterface
+    public String bolsaAgora() {
+        try {
+            return new JSONObject().put("ok", true).put("enviado", MeloBolsa.ronda(act)).toString();
+        } catch (Exception e) {
+            return erro(e);
+        }
+    }
+
     @JavascriptInterface
     public String sincronizar() {
         try {
